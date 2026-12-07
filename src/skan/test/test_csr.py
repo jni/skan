@@ -243,14 +243,16 @@ def test_prune_paths(
     np.testing.assert_array_equal(pruned, target)
 
 
-def test_prune_paths_exception_single_point() -> None:
-    """Test exceptions raised when pruning leaves a single point and Skeleton object
-    can not be created and returned."""
+def test_prune_paths_single_point() -> None:
+    """Test that pruning down to a single point returns a Skeleton without paths.
+
+    Creating that Skeleton used to raise a ValueError. See issue jni/skan#90.
+    """
     s = csr.Skeleton(skeleton0)
     summary = csr.summarize(s, separator='_')
     indices_to_remove = summary.loc[summary['branch_type'] == 1].index
-    with pytest.raises(ValueError):
-        s.prune_paths(indices_to_remove)
+    pruned = s.prune_paths(indices_to_remove)
+    assert pruned.n_paths == 0
 
 
 def test_prune_paths_exception_invalid_path_index() -> None:
@@ -326,6 +328,35 @@ def test_zero_degree_nodes():
     np.testing.assert_equal(
             np.ravel(s.coordinates), [0, 1, 3, 5, 7, 9, 11, 12]
             )
+
+
+@pytest.mark.parametrize(
+        'image', [
+                np.zeros((5, 5), dtype=bool),
+                np.array([[0, 0, 0], [0, 1, 0], [0, 0, 0]], dtype=bool),
+                np.array([[1, 0, 1], [0, 0, 0], [1, 0, 1]], dtype=bool),
+                ]
+        )
+def test_skeleton_without_edges(image):
+    """Test that skeletons without any edge have no paths.
+
+    Without paths, the path index pointer array had length zero, so creating
+    these skeletons raised a ValueError. See issue jni/skan#90.
+    """
+    s = csr.Skeleton(image)
+    assert s.n_paths == 0
+    assert len(csr.summarize(s, separator='_')) == 0
+
+
+def test_lone_three_pixel_cycle():
+    """Test a skeleton whose only path is a cycle of three pixels.
+
+    The buffer for isolated cycles holds exactly one cycle here, so the path
+    index pointer array had no room for its leading entry. See jni/skan#90.
+    """
+    s = csr.Skeleton(np.array([[1, 1], [1, 0]], dtype=bool))
+    assert s.n_paths == 1
+    np.testing.assert_equal(s.path(0), [0, 1, 2, 0])
 
 
 def test_skeleton_path_image_no_keep_image():
