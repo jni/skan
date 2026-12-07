@@ -433,7 +433,7 @@ def _build_skeleton_path_graph(graph):
     endpoints = (degrees != 2)
     endpoint_degrees = degrees[endpoints]
     num_paths = np.sum(endpoint_degrees)
-    path_indptr = np.zeros(num_paths + buffer_size_offset, dtype=int)
+    path_indptr = np.zeros(num_paths + buffer_size_offset + 1, dtype=int)
     # the number of points that we need to save to store all skeleton
     # paths is equal to the number of pixels plus the sum of endpoint
     # degrees minus one (since the endpoints will have been counted once
