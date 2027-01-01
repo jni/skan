@@ -626,6 +626,9 @@ class Skeleton:
         The image coordinates of each pixel in the skeleton.
         Some values in this matrix are non-sensical — you should only access
         them from node ids.
+    degrees : array of int, shape (N,)
+        Number of edges incident on each node of the pixel graph after
+        junction simplification. Entry ``i`` corresponds to ``coordinates[i]``.
     paths : scipy.sparse.csr_matrix, shape (P, N + 1)
         A csr_matrix where element [i, j] is on if node j is in path i. This
         includes path endpoints. The number of nonzero elements is N - J + Sd.
