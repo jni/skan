@@ -112,7 +112,18 @@ The pixel graph is a SciPy [CSR matrix](https://docs.scipy.org/doc/scipy/referen
 pixel_graph0, coordinates0 = skeleton_to_csgraph(skeleton0, spacing=spacing_nm)
 ```
 
-The second variable contains the coordinates (in pixel units) of the points in the pixel graph. Finally, `degrees` is an image of the skeleton, with each skeleton pixel containing the number of neighbouring pixels. This enables us to distinguish between *junctions* (where three or more skeleton branches meet), *endpoints* (where a skeleton ends), and *paths* (pixels on the inside of a skeleton branch.
+The second variable contains the coordinates (in pixel units) of the points in the pixel graph. To count neighbouring skeleton pixels in the original image, use `make_degree_image`:
+
+```{code-cell} ipython3
+from skan.csr import make_degree_image
+
+degree_image = make_degree_image(skeleton0)
+fig, ax = plt.subplots()
+fig.colorbar(ax.imshow(degree_image, interpolation='nearest'), ax=ax,
+             label='Number of neighbouring skeleton pixels');
+```
+
+In this 2D image, each skeleton pixel counts neighbours in its eight surrounding pixels. Endpoints have one neighbour, pixels along a branch generally have two, and pixels with three or more mark potential junctions. Background pixels are zero. These counts need not equal `Skeleton.degrees`: that array counts edges per *graph node* after Skan simplifies junctions.
 
 These intermediate objects contain all the information we need from the skeleton, but in a more useful format. It is still difficult to interpret, however, and the best option might be to visualise a couple of minimal examples. Skan provides a function to do this. (Because of the way NetworkX and Matplotlib draw networks, this method is only recommended for very small networks.)
 
